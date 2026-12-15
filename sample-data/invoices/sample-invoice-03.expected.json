@@ -1,13 +1,17 @@
 {
   "document": "sample-invoice-03.jpg",
   "definition_id": "def-invoice",
-  "expected": {},
+  "expected": {
+    "vendor": "QINGDAO JINZE PENG IMPORT AND EXPORT"
+  },
   "tolerances": {},
-  "min_confidence": {},
+  "min_confidence": {
+    "vendor": 0.85
+  },
   "verification": {
-    "status": "pending-ocr",
+    "status": "pending-manual",
     "checked_at": "2026-12-15",
-    "method": "document inspection (ADE-10)",
-    "note": "Scanned image invoice (Annie International). Requires OCR transcription; tracked in ADE-83. Previous expected values were fabricated."
+    "method": "Windows.Media.Ocr transcription (ADE-83), human-reviewed",
+    "note": "Scanned proforma/packing list, page 1 of 3 (Annie International vendor copy). Only the vendor name is confidently transcribed: no invoice number, invoice issue date, due date or grand total appear on this page, and line_items/subtotal/tax/total are omitted rather than guessed. Not machine-groundable (image has no text layer), so status stays pending-manual."
   }
 }
