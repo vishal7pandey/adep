@@ -2,20 +2,18 @@
   "document": "sample-utility-bill-02-how-to-read-electric-bill.pdf",
   "definition_id": "def-utility-bill",
   "expected": {
-    "account_number": "200-7890-123",
-    "service_address": "456 Elm St, Anytown, MA 02540",
-    "billing_period_start": "2024-03-01",
-    "billing_period_end": "2024-03-31",
-    "utility_type": "electricity",
-    "current_usage": 420.0,
-    "usage_unit": "kWh",
-    "previous_usage": 380.0,
-    "amount_due": 58.80,
-    "due_date": "2024-04-15"
+    "account_number": "111 222 333 444",
+    "service_address": "1234 Street, Cleveland, OH 44114",
+    "billing_period_start": "2024-03-25",
+    "billing_period_end": "2024-04-23",
+    "utility_type": "electric",
+    "current_usage": 541.0,
+    "usage_unit": "KWH",
+    "amount_due": 81.97,
+    "due_date": "2024-05-17"
   },
   "tolerances": {
     "current_usage": 1.0,
-    "previous_usage": 1.0,
     "amount_due": 0.01
   },
   "min_confidence": {
@@ -26,9 +24,14 @@
     "utility_type": 0.85,
     "current_usage": 0.80,
     "usage_unit": 0.85,
-    "previous_usage": 0.80,
     "amount_due": 0.80,
     "due_date": 0.80
   },
-  "_notes": "Annotated 'how to read' sample — may contain instructional text mixed with bill fields."
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "manual transcription from extracted PDF text (ADE-10)",
+    "note": "Illuminating Company bill, billing period Mar 25 - Apr 23, 2024; 541 kWh used, $81.97 due by May 17, 2024. Account number/address are anonymized placeholders as printed. Previous-usage not stated; dropped. Previous expected values were fabricated."
+  },
+  "_notes": "Annotated 'how to read' sample — contains instructional text mixed with bill fields."
 }

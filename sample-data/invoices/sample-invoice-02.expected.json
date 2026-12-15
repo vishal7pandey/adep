@@ -2,13 +2,13 @@
   "document": "sample-invoice-02.pdf",
   "definition_id": "def-invoice",
   "expected": {
-    "invoice_number": "INV-2023-1001",
-    "invoice_date": "2023-11-20",
-    "due_date": "2023-12-20",
-    "vendor": "Northwind Traders",
-    "subtotal": 450.00,
-    "tax": 38.25,
-    "total": 488.25
+    "invoice_number": "INV-2026-0313",
+    "invoice_date": "",
+    "due_date": "",
+    "vendor": "Example Industries",
+    "subtotal": 149.00,
+    "tax": 11.92,
+    "total": 160.92
   },
   "tolerances": {
     "subtotal": 0.01,
@@ -23,5 +23,11 @@
     "subtotal": 0.85,
     "tax": 0.85,
     "total": 0.85
+  },
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "manual transcription from extracted PDF text (ADE-10)",
+    "note": "Minimal synthetic invoice; document contains no invoice/due dates, so those fields are empty (skipped by grounding check). Previous expected values were fabricated."
   }
 }

@@ -2,29 +2,23 @@
   "document": "sample-pay-stub-01-understanding-les.pdf",
   "definition_id": "def-pay-stub",
   "expected": {
-    "employee_name": "John A. Service Member",
-    "employer_name": "U.S. Department of Defense",
-    "pay_period_start": "2024-05-01",
-    "pay_period_end": "2024-05-15",
-    "pay_date": "2024-05-15",
-    "gross_pay": 3250.00,
-    "net_pay": 2418.50,
-    "ytd_gross": 16250.00,
-    "ytd_net": 12092.50,
-    "federal_tax": 390.00,
-    "state_tax": 162.50,
-    "social_security": 201.50,
-    "medicare": 47.13
+    "employee_name": "",
+    "employer_name": "DEFENSE FINANCE AND ACCOUNTING SERVICE",
+    "pay_period_start": "2020-12-01",
+    "pay_period_end": "2020-12-31",
+    "pay_date": "2024-02-24",
+    "gross_pay": 2260.11,
+    "net_pay": 778.35,
+    "ytd_gross": 22947.27,
+    "federal_tax": 159.61,
+    "state_tax": 248.51
   },
   "tolerances": {
     "gross_pay": 0.01,
     "net_pay": 0.01,
     "ytd_gross": 0.01,
-    "ytd_net": 0.01,
     "federal_tax": 0.01,
-    "state_tax": 0.01,
-    "social_security": 0.01,
-    "medicare": 0.01
+    "state_tax": 0.01
   },
   "min_confidence": {
     "employee_name": 0.85,
@@ -35,11 +29,14 @@
     "gross_pay": 0.85,
     "net_pay": 0.85,
     "ytd_gross": 0.85,
-    "ytd_net": 0.85,
     "federal_tax": 0.85,
-    "state_tax": 0.85,
-    "social_security": 0.85,
-    "medicare": 0.85
+    "state_tax": 0.85
+  },
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "manual transcription from extracted PDF text (ADE-10)",
+    "note": "Military LES (anonymized). Employee name field is blank on the form. Pay date printed as YYMMDD 240224; period covered '1-31 DEC 20'. Totals: TOT ENT 2260.11, NET AMT 778.35, YTD ENTITLE 22947.27, FEDERAL TAXES 159.61, FL state taxes 248.51. FICA is a combined line so social_security/medicare and ytd_net are omitted. Previous expected values were fabricated."
   },
   "_notes": "Leave and Earnings Statement (LES) style — military payroll format."
 }

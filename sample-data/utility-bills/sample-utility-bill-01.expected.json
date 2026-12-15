@@ -2,20 +2,18 @@
   "document": "sample-utility-bill-01.pdf",
   "definition_id": "def-utility-bill",
   "expected": {
-    "account_number": "100-4521-890",
-    "service_address": "1234 Main St NW, Washington, DC 20001",
-    "billing_period_start": "2024-01-05",
-    "billing_period_end": "2024-02-05",
+    "account_number": "0123 4567 890",
+    "service_address": "123 9TH ST NW, WASHINGTON DC 20012",
+    "billing_period_start": "2015-04-04",
+    "billing_period_end": "2015-05-05",
     "utility_type": "electricity",
-    "current_usage": 685.0,
+    "current_usage": 1415.0,
     "usage_unit": "kWh",
-    "previous_usage": 542.0,
-    "amount_due": 96.52,
-    "due_date": "2024-02-28"
+    "amount_due": 176.31,
+    "due_date": "2015-06-01"
   },
   "tolerances": {
     "current_usage": 1.0,
-    "previous_usage": 1.0,
     "amount_due": 0.01
   },
   "min_confidence": {
@@ -26,8 +24,13 @@
     "utility_type": 0.85,
     "current_usage": 0.85,
     "usage_unit": 0.85,
-    "previous_usage": 0.85,
     "amount_due": 0.85,
     "due_date": 0.85
+  },
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "manual transcription from extracted PDF text (ADE-10)",
+    "note": "Real PEPCO electric bill, period April 4 - May 5, 2015; usage 1415 kWh, amount due $176.31 by Jun 1, 2015. Previous-usage value is not stated in the document and was dropped. Previous expected values were fabricated."
   }
 }
