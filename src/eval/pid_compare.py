@@ -148,6 +148,14 @@ def _one_run(
             record.calls = after[0] - before[0]
             record.prompt_tokens = after[1] - before[1]
             record.completion_tokens = after[2] - before[2]
+    # Prefer the engine's own usage report (agent + tool calls) when it exposes
+    # one; fall back to the external meter's deltas [ADE-42].
+    report_fn = getattr(engine, "usage_report", None)
+    report = report_fn() if callable(report_fn) else None
+    if isinstance(report, dict):
+        record.calls = int(report.get("calls") or 0)
+        record.prompt_tokens = int(report.get("prompt_tokens") or 0)
+        record.completion_tokens = int(report.get("completion_tokens") or 0)
     if record.status == "skipped_budget":
         record.seconds = None
     return record

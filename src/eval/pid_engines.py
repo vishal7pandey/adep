@@ -111,21 +111,31 @@ class NewEngineAdapter:
 
     def __init__(self) -> None:
         self._doc_ids: dict[Path, str] = {}
+        self.last_usage: dict[str, Any] | None = None
+
+    def usage_report(self) -> dict[str, Any] | None:
+        """Engine-side token usage for the most recent run [ADE-42/AC3]."""
+        return self.last_usage
 
     def run(self, image_path: Path, drawing: str) -> dict[str, Any]:
         from pydantic_ai.usage import UsageLimits
 
         from src.documents.store import get_document_store
         from src.engine import agent as engine_agent
+        from src.engine.usage import usage_context
 
         if image_path not in self._doc_ids:
             self._doc_ids[image_path] = get_document_store().import_document(image_path).doc_id
         doc_id = self._doc_ids[image_path]
-        result = engine_agent.build_agent().run_sync(
-            NEW_ENGINE_PROMPT.format(doc_id=doc_id),
-            deps=engine_agent.ExtractionState(document_id=doc_id, skill_id="pid-dexpi-digitizer"),
-            usage_limits=UsageLimits(request_limit=30),
-        )
+        with usage_context() as ledger:
+            result = engine_agent.build_agent().run_sync(
+                NEW_ENGINE_PROMPT.format(doc_id=doc_id),
+                deps=engine_agent.ExtractionState(
+                    document_id=doc_id, skill_id="pid-dexpi-digitizer"
+                ),
+                usage_limits=UsageLimits(request_limit=30),
+            )
+        self.last_usage = ledger.summary()
         return parse_json_object(result.output)
 
 
