@@ -4,12 +4,17 @@
 
 - Jira grooming done same day: ADE-16/17/18 moved In Progress → To Do (parked/decision),
   `parked` label added to ADE-23/24/25/43, ADE-10 → High + labels `evaluation`, `charter-prereq`.
-- Environment note: **no python.exe can spawn on this machine right now** — Device Guard
-  (os error 4551) blocks the uv-managed CPython, the project `.venv`, and `uv run`'s build
-  env. `pytest`/pymupdf/paddleocr are all unusable in-session. Audit was done with
-  `pdftotext` (xpdf 4.06, on PATH) + a Node script (`C:\Dev\resources\audit\audit.mjs`).
-  Consequence: the 2 JPG fixtures could not be OCR-checked; Python-side verification
-  (the new AC3 test) could not be executed locally — it must run in CI or a working env.
+- Environment note (corrected): **python.exe is NOT fully blocked.** A working
+  CPython 3.14.6 lives at `C:\Users\yedna\AppData\Local\Python\pythoncore-3.14-64\`
+  (shim: `C:\Users\yedna\AppData\Local\Python\bin\python.exe`) with pytest, pypdf,
+  pdfminer.six, pydantic — and `PYTHONPATH=. python -m pytest src/tests/test_expected_fixtures.py`
+  passes (20 tests). What IS blocked: the uv-managed CPython builds, the project `.venv`
+  launcher, `uv run`'s isolated build env, and native extension DLLs (pymupdf's `_mupdf.pyd`
+  fails to load). So: pure-Python works; anything needing the project venv or native
+  wheels does not. Pre-commit hooks and the full suite still can't run locally.
+- Audit method: `pdftotext` (xpdf) + pdfminer.six cross-check — both confirm every
+  text-extractable fixture mismatches (see spec.md › Repro). The 2 JPG fixtures still
+  need OCR (pytesseract present but no tesseract binary; paddleocr unusable).
 - Audit result (pdftotext on all text-extractable docs): **every** `.expected.json` is
   fabricated, not just bank-statements. Details in spec.md › Actual.
 - Precedent: ADE-9 already removed one duplicate bank-statement fixture whose expected
