@@ -730,6 +730,27 @@ async def _execute_run_inner(
     task_type = def_data.get("task_type", "extraction")
     tool_names = def_data.get("tool_names", [])
 
+    # ADE-32 / charter C3: opt-in to the new pydantic-ai engine. Only task types
+    # the new engine supports are routed; everything else stays on the legacy
+    # path so the API contract is identical either way.
+    if settings.engine == "new" and task_type in ("graph_extraction",):
+        from src.api.engine_new import execute_new_engine_run
+
+        logger.info(
+            "Run %s routed to new engine (ADE_ENGINE=new, task_type=%s)",
+            run_id,
+            task_type,
+            extra={"run_id": run_id, "engine": "new"},
+        )
+        return await execute_new_engine_run(
+            run_id=run_id,
+            definition_id=definition_id,
+            document_path=document_path,
+            task_type=task_type,
+            store=store,
+            emitter=emitter,
+        )
+
     # Apply definition overrides [BLK-094, BLK-284]
     agent_config = def_data.get("agent_config", {})
     max_cycles = agent_config.get("max_cycles_per_document")
