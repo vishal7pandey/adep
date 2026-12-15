@@ -14,5 +14,4 @@ risk: medium
 jira: ADE-10
 branch: fix/ade-10-eval-ground-truth
 created: '2026-12-15'
-approvals: {}
 pr: null

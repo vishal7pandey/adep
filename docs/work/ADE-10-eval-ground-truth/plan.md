@@ -71,13 +71,13 @@ block, add one checker module + one test file, correct the data.
 
 | # | Task | Files | Serves | Verify by |
 |---|------|-------|--------|-----------|
-| T1 | Add `verification` to `ExpectedFixture` + loader passthrough | `src/eval/fixtures.py` | AC1, AC2 | existing fixture tests still pass |
-| T2 | Write `src/eval/fixture_check.py` (extract + match + check_fixture) | `src/eval/fixture_check.py` | AC1, AC3 | unit tests in T6 |
-| T3 | Correct 9 PDF fixtures' `expected` from document text; mark PO-01/02 `not-applicable`; mark JPGs `pending-ocr` | `sample-data/**/**.expected.json` | AC1, AC2 | new value test passes on them |
-| T4 | New `test_expected_fixture_values.py` (meta + value + n/a tests) | `src/tests/test_expected_fixture_values.py` | AC1, AC3 | fails on pre-T3 fixtures (verify by git stash check or note), passes after |
-| T5 | Relax `test_expected_fixtures.py` core-field assertions → schema checks; handle empty `expected` for n/a | `src/tests/test_expected_fixtures.py` | AC3 | `pytest src/tests/test_expected_fixtures.py` green |
-| T6 | Unit tests for `fixture_check` matchers (number/date/string/negative cases) | `src/tests/test_fixture_check.py` | AC1, AC3 | pytest green |
-| T7 | File follow-up Jira items (OCR transcription; filled PO/SF1449 samples) | Jira ADE | AC2 | issue keys in notes.md |
+| T1 | Add `verification` to `ExpectedFixture` + loader passthrough | `src/eval/fixtures.py` | AC1, AC2 | done — 3200cef |
+| T2 | Write `src/eval/fixture_check.py` (extract + match + check_fixture) | `src/eval/fixture_check.py` | AC1, AC3 | done — 8f659ec (+import fix 1b2432e) |
+| T3 | Correct fixtures' `expected` from document text; mark PO-01/02 `not-applicable`; mark JPGs `pending-ocr` | `sample-data/**/**.expected.json` | AC1, AC2 | done — 686e34b |
+| T4 | New `test_expected_fixture_values.py` (meta + value + n/a tests) | `src/tests/test_expected_fixture_values.py` | AC1, AC3 | done — 1b2432e |
+| T5 | Relax `test_expected_fixtures.py` core-field assertions → schema checks; handle empty `expected` for n/a | `src/tests/test_expected_fixtures.py` | AC3 | done — ab642f5 |
+| T6 | Unit tests for `fixture_check` matchers (number/date/string/negative cases) | `src/tests/test_fixture_check.py` | AC1, AC3 | done — 335adf5 |
+| T7 | File follow-up Jira items (OCR transcription; filled PO/SF1449 samples) | Jira ADE | AC2 | done — ADE-83, ADE-84 |
 
 ## Data, API and migration impact
 

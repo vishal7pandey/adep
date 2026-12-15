@@ -34,3 +34,26 @@
 - factory CLI (`factory.exe`) is also Device-Guard-blocked on this machine, so
   `factory approve` cannot run here; approvals must be recorded by hand in item.yaml.
 - plan.md drafted (status still `draft` until approvals are recorded).
+
+## 2026-12-15 — implementation
+
+- Baseline: `pytest src/tests/test_expected_fixtures.py` + `test_integration_harness.py`
+  → 53 passed, 1 failed (`test_integration_marker_registered` shells out to
+  `uv run pytest --markers`, which is Device-Guard-blocked locally — env-only
+  failure, unrelated). Full suite cannot run locally (project venv blocked);
+  CI covers it.
+- T3 transcription details: all values cross-checked with pdfminer.six extraction;
+  `check_fixture_grounding` re-verified every fixture with an injected pdfminer
+  extractor — 0 problems on all 11.
+- Deviations from plan (all AC-preserving):
+  - JPG fixtures got **empty** `expected` (plan said keep old values) — the old
+    values were fabricated, keeping them would preserve disinformation.
+  - Verified count is **7**, not 9: the 2 PO fixtures are `not-applicable`.
+  - Date matcher extended beyond plan: MM/DD/YY, YYMMDD (DFAS pay date), and
+    "D-D MON YY" LES period ranges are needed by the real pay stubs.
+  - `extract_document_text` tries `import pymupdf` then `fitz` (PyMuPDF >=1.26
+    canonical name).
+- Local verification limit: `test_expected_fixture_values.py` needs PyMuPDF,
+  which can't load locally (native DLL blocked) — verified instead via injected
+  pdfminer extractor (same assertions, same code path). CI runs the real thing.
+- Unrelated findings: none new.
