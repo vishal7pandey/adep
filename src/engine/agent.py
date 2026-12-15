@@ -93,7 +93,7 @@ datasheets, forms - using vision tools to survey and read pages.
   completeness/thinness heuristics. Runs locally, costs nothing, and tells you what is missing.
 
 **Serialization**
-- to_dexpi_xml(data) - serialize P&ID graph data to DEXPI XML, when available
+- to_dexpi_xml(data) - serialize P&ID graph data to DEXPI 1.3 / Proteus XML
 - to_spice_netlist(data) - serialize circuit data to a SPICE netlist, when available
 
 **Skill discovery** (when no skill is pre-selected)
@@ -333,9 +333,15 @@ def build_agent(model: Model | None = None) -> Agent:
 
     @agent.tool
     def to_dexpi_xml(ctx: RunContext[ExtractionState], data: dict[str, Any]) -> dict[str, Any]:
-        """Serialize P&ID graph data to DEXPI XML. Not available yet (ADE-14)."""
+        """Serialize P&ID graph data to DEXPI 1.3 / Proteus 4.1.1 XML. FREE."""
         ctx.deps.budget.record_tool("to_dexpi_xml")
-        return {"error": "DEXPI serialization is not available yet (ADE-14)", "dexpi_xml": None}
+        from src.dexpi import serialize_to_dexpi_xml
+
+        try:
+            xml = serialize_to_dexpi_xml(data)
+        except (TypeError, ValueError) as exc:
+            return {"error": f"DEXPI serialization failed: {exc}", "dexpi_xml": None}
+        return {"dexpi_xml": xml, "format": "dexpi_1.3_proteus_4.1.1"}
 
     @agent.tool
     def to_spice_netlist(ctx: RunContext[ExtractionState], data: dict[str, Any]) -> dict[str, Any]:
