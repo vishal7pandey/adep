@@ -39,6 +39,7 @@ function ExtractionSetup({ children }: { children: ReactNode }) {
   useEffect(() => {
     setDocument('invoice.pdf', 'doc-1');
     startRun('run-1');
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- test helper gates children until context stores are seeded
     setReady(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

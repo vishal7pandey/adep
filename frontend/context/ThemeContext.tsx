@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -21,17 +21,9 @@ function getInitialTheme(): Theme {
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('adep_theme') as Theme | null;
-    if (savedTheme && savedTheme !== theme) {
-      setTheme(savedTheme);
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-  }, []);
+  // No mount effect needed: the inline script in app/layout.tsx has already applied
+  // .dark from localStorage/prefers-color-scheme before hydration, so getInitialTheme
+  // returns the saved theme on the first client render.
 
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';

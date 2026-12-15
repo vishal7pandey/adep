@@ -41,6 +41,7 @@ export const ApiKeyManagement: React.FC = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const stored = sessionStorage.getItem('adep_api_key');
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of external sessionStorage on mount
       if (stored) setActiveConnectedKey(stored);
     }
     loadKeys();
@@ -177,7 +178,7 @@ export const ApiKeyManagement: React.FC = () => {
           <div className="py-8 text-center text-xs text-muted">Loading API keys...</div>
         ) : keys.length === 0 ? (
           <div className="py-8 text-center text-xs text-muted border border-dashed border-[var(--pane-border)] rounded-xl">
-            No API keys found on server. Click "Create API Key" above to generate one.
+            No API keys found on server. Click &quot;Create API Key&quot; above to generate one.
           </div>
         ) : (
           keys.map((k) => {

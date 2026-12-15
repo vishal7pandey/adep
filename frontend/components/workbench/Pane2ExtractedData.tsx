@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useActiveHighlight } from '@/context/ActiveHighlightContext';
 import { useWorkbench } from '@/context/WorkbenchContext';
-import { ExtractedField, exportRunJSON, exportRunCSV, fetchRun } from '@/lib/api';
+import { ApiError, ExtractedField, SerializedGraphOutput, exportRunJSON, exportRunCSV, fetchRun } from '@/lib/api';
 import { connectToRunStream } from '@/lib/sse';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -37,7 +37,7 @@ export const Pane2ExtractedData: React.FC = () => {
     error?: string;
     definitionId?: string;
     taskType?: string;
-    serializedOutput?: any;
+    serializedOutput?: SerializedGraphOutput;
   } | null>(null);
   const [viewMode, setViewMode] = useState<'cards' | 'json' | 'graph'>('cards');
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
@@ -55,11 +55,11 @@ export const Pane2ExtractedData: React.FC = () => {
   const fieldRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
-    setFetchError(null);
     if (phase === 'extraction' && runId) {
       // Fetch initial run fields from API
       fetchRun(runId)
         .then((run) => {
+          setFetchError(null);
           setRunMeta({
             status: run.status,
             error: run.error,
@@ -78,7 +78,7 @@ export const Pane2ExtractedData: React.FC = () => {
         .catch((err) => {
           setFetchError({
             message: err instanceof Error ? err.message : 'Failed to fetch extraction run fields',
-            status: (err as any)?.status || 0,
+            status: err instanceof ApiError ? err.status : 0,
           });
         });
 
@@ -104,9 +104,11 @@ export const Pane2ExtractedData: React.FC = () => {
 
       return () => cleanup();
     } else {
+      /* eslint-disable react-hooks/set-state-in-effect -- reset local state when leaving the extraction phase */
       setFields([]);
       setRunMeta(null);
       setJsonText('[]');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [phase, runId]);
 
@@ -375,7 +377,7 @@ export const Pane2ExtractedData: React.FC = () => {
                   .catch((err) => {
                     setFetchError({
                       message: err instanceof Error ? err.message : 'Failed to fetch extraction run fields',
-                      status: (err as any)?.status || 0,
+                      status: err instanceof ApiError ? err.status : 0,
                     });
                   });
               }
@@ -399,7 +401,7 @@ export const Pane2ExtractedData: React.FC = () => {
                   .catch((err) => {
                     setFetchError({
                       message: err instanceof Error ? err.message : 'Failed to fetch extraction run fields',
-                      status: (err as any)?.status || 0,
+                      status: err instanceof ApiError ? err.status : 0,
                     });
                   });
               }

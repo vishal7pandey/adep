@@ -65,6 +65,7 @@ export const OnboardingTour: React.FC = () => {
     // First-run check
     const seen = localStorage.getItem('adep_tour_seen');
     if (!seen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of external localStorage on mount; lazy init would mismatch SSR
       setIsOpen(true);
     }
 

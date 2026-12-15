@@ -173,6 +173,8 @@ export const Pane1AgentConsole: React.FC = () => {
   }, [runState, handlePauseResume]);
 
   // Sync internal state with WorkbenchContext
+  /* eslint-disable react-hooks/set-state-in-effect -- deliberate sync of local UI state
+     from the external WorkbenchContext store on phase change */
   useEffect(() => {
     if (phase === 'chat') {
       setCycles([]);
@@ -198,6 +200,7 @@ export const Pane1AgentConsole: React.FC = () => {
       else setRunState('idle');
     }
   }, [phase, runStatus, documentFileName, runId]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (scrollRef.current) {
