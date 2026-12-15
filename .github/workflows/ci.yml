@@ -103,11 +103,9 @@ jobs:
               - '.dockerignore'
               - 'frontend/.dockerignore'
               - '.github/workflows/ci.yml'
-      # TEMPORARILY DISABLED (ADE-1): the backend Dockerfile copies a requirements.txt that does
-      # not exist, tracked in ADE-27. Re-enable both steps when ADE-27 is done.
-      # - name: Docker build (backend)
-      #   if: steps.filter.outputs.docker == 'true'
-      #   run: docker build -f Dockerfile -t adep-backend:ci .
-      # - name: Docker compose build
-      #   if: steps.filter.outputs.docker == 'true'
-      #   run: docker compose build
+      - name: Docker build (backend)
+        if: steps.filter.outputs.docker == 'true'
+        run: docker build -f Dockerfile -t adep-backend:ci .
+      - name: Docker compose build
+        if: steps.filter.outputs.docker == 'true'
+        run: docker compose build

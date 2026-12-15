@@ -1,31 +1,33 @@
 # ADEP Backend Dockerfile [BLK-063]
-# Python 3.11+ base, uvicorn entrypoint
+# Python 3.11 + uv (deps installed from uv.lock), uvicorn entrypoint.
+# The app runs from the source layout (src/, skills/, scripts/ at /app) —
+# engine code resolves SKILLS_DIR relative to its source path, so the project
+# itself is NOT pip-installed into the venv.
 
-FROM python:3.11-slim
+FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim
 
 WORKDIR /app
 
-# Install system dependencies for image processing
+# System dependencies for image processing (OpenCV/PyMuPDF)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install dependencies from the lockfile into /app/.venv (project itself excluded)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --extra engine --no-install-project
+ENV PATH="/app/.venv/bin:$PATH"
 
-# Copy source
+# Application source (skills/ is runtime data for the engine's skill loader)
 COPY src/ ./src/
+COPY skills/ ./skills/
 COPY scripts/ ./scripts/
 COPY .env.example .
 
-# Expose port
 EXPOSE 8000
 
-# Health check
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
 
-# Entrypoint
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
