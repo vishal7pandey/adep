@@ -99,7 +99,13 @@ class TestFixtureValidity:
             )
 
     def test_all_have_expected_values(self, all_fixtures: list[ExpectedFixture]):
+        # ADE-10: fixtures whose document cannot yield values (blank templates,
+        # pending OCR) declare verification.status and may have empty expected.
+        exempt = {"not-applicable", "pending-ocr", "pending-manual"}
         for f in all_fixtures:
+            status = str(f.verification.get("status", "")).strip().lower()
+            if status in exempt:
+                continue
             assert len(f.expected) > 0, f"Fixture {f.document_path} has empty expected values"
 
     def test_document_paths_exist(self, all_fixtures: list[ExpectedFixture]):
@@ -114,68 +120,69 @@ class TestFixtureValidity:
 
 
 class TestFixtureContent:
-    """Verify fixture content matches template fields [SCRUM-408]."""
+    """Verify fixture content is schema-valid [SCRUM-408, relaxed per ADE-10 AC3].
+
+    ADE-10: fixtures now contain only fields the document actually shows, so
+    per-type *field-name* mandates were replaced by schema checks — required
+    keys, types, tolerances for every numeric field, and per-type coverage
+    counts. Field-name coverage lives in the grounding test
+    (test_expected_fixture_values.py) which proves values appear in documents.
+    """
 
     @pytest.fixture(scope="class")
     def all_fixtures(self) -> list[ExpectedFixture]:
         return load_expected_fixtures(SAMPLE_DATA_DIR)
 
-    def test_invoice_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        invoice_fixtures = [f for f in all_fixtures if f.definition_id == "def-invoice"]
-        assert len(invoice_fixtures) >= 4
-        for f in invoice_fixtures:
-            for field in ("invoice_number", "invoice_date", "vendor", "total"):
-                assert field in f.expected, (
-                    f"Invoice fixture {f.document_path} missing field: {field}"
-                )
+    @staticmethod
+    def _with_expected(fixtures: list[ExpectedFixture]) -> list[ExpectedFixture]:
+        """Only fixtures that actually declare expected values [ADE-10]."""
+        return [f for f in fixtures if f.expected]
 
-    def test_bank_statement_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        bs_fixtures = [f for f in all_fixtures if f.definition_id == "def-bank-statement"]
-        assert len(bs_fixtures) >= 1  # was 2; see ADE-9 / ADE-10 (the second one was a duplicate)
-        for f in bs_fixtures:
-            for field in ("bank_name", "account_number", "opening_balance", "closing_balance"):
-                assert field in f.expected, (
-                    f"Bank statement fixture {f.document_path} missing field: {field}"
-                )
+    # Minimum number of fixtures *with expected values* per definition type.
+    # Purchase-order documents are blank templates (not-applicable, ADE-10/84).
+    MIN_TYPED_WITH_VALUES = {
+        "def-invoice": 2,       # 2 verified PDFs; 2 JPGs pending-ocr (ADE-83)
+        "def-bank-statement": 1,
+        "def-utility-bill": 2,
+        "def-pay-stub": 2,
+    }
 
-    def test_utility_bill_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        ub_fixtures = [f for f in all_fixtures if f.definition_id == "def-utility-bill"]
-        assert len(ub_fixtures) >= 2
-        for f in ub_fixtures:
-            for field in ("account_number", "utility_type", "amount_due", "due_date"):
-                assert field in f.expected, (
-                    f"Utility bill fixture {f.document_path} missing field: {field}"
-                )
+    def test_typed_fixtures_have_values(self, all_fixtures: list[ExpectedFixture]):
+        for definition_id, minimum in self.MIN_TYPED_WITH_VALUES.items():
+            typed = [f for f in all_fixtures if f.definition_id == definition_id]
+            with_values = self._with_expected(typed)
+            assert len(with_values) >= minimum, (
+                f"{definition_id}: {len(with_values)} fixtures with expected "
+                f"values, expected >= {minimum}"
+            )
 
-    def test_purchase_order_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        po_fixtures = [
+    def test_purchase_order_documents_exist(self, all_fixtures: list[ExpectedFixture]):
+        """Both PO documents are blank templates — present but not-applicable."""
+        po = [
             f
             for f in all_fixtures
             if f.definition_id in ("def-purchase-order", "def-purchase-order-sf1449")
         ]
-        assert len(po_fixtures) >= 2
-        for f in po_fixtures:
-            for field in ("po_number", "po_date", "buyer", "vendor", "total"):
-                assert field in f.expected, (
-                    f"Purchase order fixture {f.document_path} missing field: {field}"
-                )
+        assert len(po) >= 2
 
-    def test_pay_stub_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        ps_fixtures = [f for f in all_fixtures if f.definition_id == "def-pay-stub"]
-        assert len(ps_fixtures) >= 2
-        for f in ps_fixtures:
-            for field in ("employee_name", "employer_name", "gross_pay", "net_pay"):
-                assert field in f.expected, (
-                    f"Pay stub fixture {f.document_path} missing field: {field}"
-                )
-
-    def test_numeric_tolerances_present(self, all_fixtures: list[ExpectedFixture]):
-        """Fixtures with numeric expected values should have tolerances for money fields."""
+    def test_expected_is_nonempty_dict_of_scalars(
+        self, all_fixtures: list[ExpectedFixture]
+    ):
         for f in all_fixtures:
-            if "total" in f.expected and isinstance(f.expected["total"], (int, float)):
-                assert "total" in f.tolerances, (
-                    f"Fixture {f.document_path} has numeric 'total' but no tolerance"
-                )
+            assert isinstance(f.expected, dict)
+            for name, value in f.expected.items():
+                assert isinstance(name, str) and name
+                assert value is None or isinstance(value, (str, int, float, bool))
+
+    def test_all_numeric_fields_have_tolerances(self, all_fixtures: list[ExpectedFixture]):
+        """Every numeric expected value needs a declared tolerance [ADE-10]."""
+        for f in all_fixtures:
+            for name, value in f.expected.items():
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    assert name in f.tolerances, (
+                        f"Fixture {f.document_path} has numeric field "
+                        f"'{name}'={value} but no tolerance"
+                    )
 
 
 class TestBenchmarkSuiteWithRealFixtures:

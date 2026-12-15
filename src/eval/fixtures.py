@@ -38,6 +38,10 @@ class ExpectedFixture:
         expected: Dict of field name → expected value.
         tolerances: Dict of field name → numeric tolerance (for float comparison).
         min_confidence: Dict of field name → minimum required confidence.
+        verification: Optional ground-truth provenance block [ADE-10]:
+            {"status": "verified"|"pending-ocr"|"pending-manual"|"not-applicable",
+             "checked_at": "YYYY-MM-DD", "method": "...", "note": "..."}.
+            Absent on legacy fixtures; the fixture-grounding test requires it.
     """
 
     document_path: str
@@ -45,6 +49,7 @@ class ExpectedFixture:
     expected: dict[str, Any] = field(default_factory=dict)
     tolerances: dict[str, float] = field(default_factory=dict)
     min_confidence: dict[str, float] = field(default_factory=dict)
+    verification: dict[str, Any] = field(default_factory=dict)
 
 
 def load_expected_fixtures(fixture_dir: str | Path) -> list[ExpectedFixture]:
@@ -79,6 +84,7 @@ def load_expected_fixtures(fixture_dir: str | Path) -> list[ExpectedFixture]:
                     expected=data.get("expected", {}),
                     tolerances=data.get("tolerances", {}),
                     min_confidence=data.get("min_confidence", {}),
+                    verification=data.get("verification", {}),
                 )
             )
         except (json.JSONDecodeError, KeyError) as e:
