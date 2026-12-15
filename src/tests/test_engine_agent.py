@@ -136,14 +136,14 @@ def test_validate_extraction_never_raises_on_malformed_data(state):
     assert any("not well-formed" in e.lower() or "parse" in e.lower() for e in result["errors"])
 
 
-def test_dexpi_stub_never_raises(state):
+def test_dexpi_tool_serializes_real_xml(state):
     built = engine_agent.build_agent(model=TestModel())
     tool_fn = built._function_toolset.tools["to_dexpi_xml"].function
 
     result = tool_fn(_ctx(state), {"nodes": [], "valves": []})
 
-    assert result["dexpi_xml"] is None
-    assert "ADE-14" in result["error"]
+    assert result["dexpi_xml"].startswith("<PlantModel")
+    assert result["format"] == "dexpi_1.3_proteus_4.1.1"
 
 
 def test_spice_stub_never_raises(state):
