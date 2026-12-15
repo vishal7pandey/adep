@@ -39,6 +39,9 @@ dependencies = [
     # Config / secrets
     "python-dotenv>=1.2.4",
 
+    # XML parsing hardened against entity-expansion attacks (CodeQL py/xml-bomb)
+    "defusedxml>=0.7.1",
+
     # Retry / backoff
     "tenacity>=8.0.0",
 

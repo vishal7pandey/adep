@@ -20,7 +20,6 @@ Pure stdlib (xml.etree), deterministic, no LLM and no network.
 
 from __future__ import annotations
 
-import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any
@@ -48,28 +47,44 @@ _CLASS_URIS: dict[str, str] = {
 }
 _SANDBOX_URI = "http://sandbox.dexpi.org/rdl/"
 
-_TAG_RE = re.compile(r"^\s*([A-Za-z]+)[\s\-_./]*([A-Za-z]*)[\s\-_./]*(.*)$")
-
 
 def _uri(component_class: str) -> str:
     return _CLASS_URIS.get(component_class, _SANDBOX_URI + component_class)
+
+
+_SEPARATORS = " \t-_./"
 
 
 def split_isa_tag(tag: str) -> tuple[str, str, str]:
     """Split an ISA tag into (letters-prefix, middle letters, loop number).
 
     'PIS-275003' -> ('P', 'IS', '275003'); 'K 2750' -> ('K', '', '2750');
-    'FCV-104.01' -> ('F', 'CV', '104.01'). Falls back to ('', '', tag) when the
-    tag has no recognisable letter/number split.
+    'FCV-104.01' -> ('F', 'CV', '104.01'). Manual scan, not a regex: nested
+    quantifiers over attacker-controlled tags are a ReDoS risk (CodeQL
+    py/polynomial-redos). Falls back to ('', '', tag) when the tag has no
+    recognisable letter/number split.
     """
     text = str(tag or "").strip()
-    m = _TAG_RE.match(text)
-    if not m:
+
+    def letter_run(start: int) -> tuple[str, int]:
+        end = start
+        while end < len(text) and text[end].isalpha():
+            end += 1
+        return text[start:end], end
+
+    def skip_separators(start: int) -> int:
+        while start < len(text) and text[start] in _SEPARATORS:
+            start += 1
+        return start
+
+    prefix, i = letter_run(0)
+    i = skip_separators(i)
+    middle, i = letter_run(i)
+    i = skip_separators(i)
+    number = text[i:].strip(_SEPARATORS)
+    if not prefix or not number:
         return "", "", text
-    first, middle, rest = m.group(1), m.group(2), m.group(3).strip("-_. ")
-    if not rest:
-        return "", "", text
-    return first[:1], first[1:] + middle, rest
+    return prefix[:1], prefix[1:] + middle, number
 
 
 def _esc(text: Any) -> str:
@@ -469,9 +484,13 @@ def parse_dexpi_xml(xml: str) -> dict[str, Any]:
     edges, off_page_connectors). Malformed XML and non-PlantModel roots raise
     ValueError — never swallowed.
     """
+    # defusedxml blocks entity-expansion attacks that stdlib ElementTree does
+    # not (CodeQL py/xml-bomb); it is a declared dependency.
+    from defusedxml import ElementTree as SafeET
+
     try:
-        root = ET.fromstring(xml)
-    except ET.ParseError as exc:
+        root = SafeET.fromstring(xml)
+    except SafeET.ParseError as exc:
         raise ValueError(f"malformed DEXPI XML: {exc}") from exc
     if _local(root.tag) != "PlantModel":
         raise ValueError(
