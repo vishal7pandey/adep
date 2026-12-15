@@ -69,6 +69,7 @@ TOOL_TURNS: dict[str, int] = {
     "to_dexpi_xml": 0,
     "to_spice_netlist": 0,
     "update_plan": 0,
+    "update_extraction": 0,
     "list_document_pages": 0,
     "budget_status": 0,
     "final_result": 0,

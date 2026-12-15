@@ -127,16 +127,25 @@ class NewEngineAdapter:
         if image_path not in self._doc_ids:
             self._doc_ids[image_path] = get_document_store().import_document(image_path).doc_id
         doc_id = self._doc_ids[image_path]
+        state = engine_agent.ExtractionState(
+            document_id=doc_id, skill_id="pid-dexpi-digitizer"
+        )
         with usage_context() as ledger:
             result = engine_agent.build_agent().run_sync(
                 NEW_ENGINE_PROMPT.format(doc_id=doc_id),
-                deps=engine_agent.ExtractionState(
-                    document_id=doc_id, skill_id="pid-dexpi-digitizer"
-                ),
+                deps=state,
                 usage_limits=UsageLimits(request_limit=30),
             )
         self.last_usage = ledger.summary()
-        return parse_json_object(result.output)
+        # The agent's durable extraction state wins over its final message:
+        # findings written via update_extraction survive context pressure that
+        # a single end-of-run JSON dump cannot (ADE-76).
+        output = parse_json_object(result.output)
+        if state.extraction:
+            merged = dict(output) if isinstance(output, dict) else {}
+            merged.update(state.extraction)
+            return merged
+        return output
 
 
 class OldEngineAdapter:
