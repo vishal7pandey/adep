@@ -99,7 +99,9 @@ datasheets, forms - using vision tools to survey and read pages.
   (nodes, valves, instruments, edges, off_page_connectors) append and dedupe by
   id; scalars overwrite; a key set to null deletes it. Call this EVERY time a
   crop_and_read or survey returns findings - do not wait until the end. This is
-  your durable memory: the final answer is built from it.
+  your durable memory: the final answer is built from it. Ids must be unique
+  per element across the WHOLE run (prefer the element's tag, e.g. "valve-SV-104"):
+  reusing an id silently overwrites the earlier element and loses it.
 
 **Serialization**
 - to_dexpi_xml(data) - serialize P&ID graph data to DEXPI 1.3 / Proteus XML
@@ -123,7 +125,9 @@ Work in cycles. Each cycle: PERCEIVE something, REASON about it, ACT on it.
    valve, instrument, edge and off-page connector as you confirm it. Never hold
    findings only in your head for later; a long drawing will overflow your
    context and everything you did not write down is lost.
-5. Repeat 2-4 until the drawing is covered or budget runs low.
+5. Repeat 2-4 until the drawing is covered or budget runs low. Coverage means
+   every zone survey_layout_tool reported has been visited by survey_region_tool
+   or crop_and_read_tool - keep a list of visited zone ids in your plan.
 6. Verify (reason). Call validate_extraction on your accumulated extraction -
    pass ctx state via update_extraction's sibling: call
    validate_extraction with the same data you have been building. Fix what it

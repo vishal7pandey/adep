@@ -74,6 +74,24 @@ not yet built) will serialize. Every node needs a tag and type; every edge needs
 a drawing that reconstructs to zero of either was almost certainly surveyed incompletely, not
 genuinely empty.
 
+## Coverage strategy
+
+Count recall is what matters: every element on the sheet must appear once in the
+right list. Work zone by zone so nothing is skipped:
+
+1. `survey_layout` the page; note every zone's bbox.
+2. For each zone, `survey_region` (dense piping/instrument areas) or
+   `crop_and_read` (equipment, title block, notes) to enumerate its contents.
+3. After EACH region, `update_extraction` with what you found before moving on.
+   Use the element's printed tag as its `id` (e.g. `valve-SV-104`,
+   `instr-FT-101`) so ids stay unique across the whole run - a reused id
+   overwrites the earlier element.
+4. When all zones are covered, `validate_extraction`, fix what it reports,
+   then `to_dexpi_xml`.
+
+Elements without a printed tag still need an id - derive one from their
+location, e.g. `valve-z3-e7` (zone 3, element 7).
+
 ## Output format
 
 Return JSON with `header`, `nodes`, `valves`, `instruments`, `off_page_connectors`, `edges`, and
