@@ -70,11 +70,9 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
-      # TEMPORARILY DISABLED (ADE-1): eslint reports 22 errors on master, tracked in ADE-28.
-      # Re-enable `pnpm run lint` when ADE-28 is done.
-      # - name: Lint (eslint)
-      #   working-directory: frontend
-      #   run: pnpm run lint
+      - name: Lint (eslint)
+        working-directory: frontend
+        run: pnpm run lint
 
       - name: Tests (vitest)
         working-directory: frontend

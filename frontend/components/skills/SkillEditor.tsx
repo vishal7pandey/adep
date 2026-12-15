@@ -2,7 +2,14 @@
 
 import React, { useState } from 'react';
 import { Sparkles, Save, Copy, Plus, Trash2, ArrowUp, ArrowDown, Sliders } from 'lucide-react';
-import { Skill, createSkill, updateSkill } from '@/lib/api';
+import {
+  Skill,
+  ProbeStep,
+  InvariantSpec,
+  FailureActionSpec,
+  createSkill,
+  updateSkill,
+} from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 
 interface ProbeOrderStep {
@@ -73,7 +80,8 @@ export const SkillEditorComponent: React.FC<{ initialSkill?: Skill | null; onSav
   // Advanced Mode State initialized from initialSkill if present
   const [probeSteps, setProbeSteps] = useState<ProbeOrderStep[]>(() => {
     if (initialSkill?.probe_order && Array.isArray(initialSkill.probe_order)) {
-      return initialSkill.probe_order.map((item: any, idx: number) => {
+      const items = initialSkill.probe_order as Array<ProbeStep | [string, string]>;
+      return items.map((item, idx: number) => {
         if (Array.isArray(item)) {
           return { id: String(idx + 1), action: item[0] || '', rationale: item[1] || '' };
         }
@@ -88,12 +96,15 @@ export const SkillEditorComponent: React.FC<{ initialSkill?: Skill | null; onSav
 
   const [invariants, setInvariants] = useState<InvariantRule[]>(() => {
     if (initialSkill?.invariants && Array.isArray(initialSkill.invariants)) {
-      return initialSkill.invariants.map((inv: any, idx: number) => ({
-        id: inv.id || `inv-${idx + 1}`,
-        fieldName: inv.fieldName || inv.field || '',
-        type: inv.type || 'sum_check',
-        params: inv.params || '',
-      }));
+      return initialSkill.invariants.map((inv, idx: number) => {
+        const legacy = inv as InvariantSpec & { field?: string };
+        return {
+          id: inv.id || `inv-${idx + 1}`,
+          fieldName: inv.fieldName || legacy.field || '',
+          type: (inv.type || 'sum_check') as InvariantRule['type'],
+          params: inv.params || '',
+        };
+      });
     }
     return [
       { id: 'inv-1', fieldName: 'total_amount', type: 'sum_check', params: 'subtotal + tax == total_amount' },
@@ -102,20 +113,21 @@ export const SkillEditorComponent: React.FC<{ initialSkill?: Skill | null; onSav
 
   const [failureActions, setFailureActions] = useState<FailureActionRule[]>(() => {
     if (initialSkill?.failure_actions) {
-      if (Array.isArray(initialSkill.failure_actions)) {
-        return initialSkill.failure_actions.map((fa: any, idx: number) => ({
+      const spec = initialSkill.failure_actions as
+        | FailureActionSpec[]
+        | Record<string, string>;
+      if (Array.isArray(spec)) {
+        return spec.map((fa, idx: number) => ({
           id: fa.id || `fa-${idx + 1}`,
           condition: fa.condition || '',
-          action: fa.action || 'vlm_escalation',
+          action: (fa.action || 'vlm_escalation') as FailureActionRule['action'],
         }));
       }
-      if (typeof initialSkill.failure_actions === 'object') {
-        return Object.entries(initialSkill.failure_actions).map(([condition, action], idx) => ({
-          id: `fa-${idx + 1}`,
-          condition,
-          action: action as any,
-        }));
-      }
+      return Object.entries(spec).map(([condition, action], idx) => ({
+        id: `fa-${idx + 1}`,
+        condition,
+        action: action as FailureActionRule['action'],
+      }));
     }
     return [
       { id: 'fa-1', condition: 'confidence < 0.6', action: 'vlm_escalation' },
@@ -191,9 +203,9 @@ export const SkillEditorComponent: React.FC<{ initialSkill?: Skill | null; onSav
       semantic_prompt: semanticPrompt,
       tools: selectedTools,
       system_prompt: systemPrompt,
-      probe_order: probeOrderTuples as any,
-      invariants: invariants as any,
-      failure_actions: failureActionsObj as any,
+      probe_order: probeOrderTuples as unknown as ProbeStep[],
+      invariants,
+      failure_actions: failureActionsObj as unknown as FailureActionSpec[],
     };
 
     if (editingSkillId) {

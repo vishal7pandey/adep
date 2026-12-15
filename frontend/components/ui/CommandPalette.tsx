@@ -189,9 +189,12 @@ export const CommandPalette: React.FC = () => {
     }
   }, [isOpen]);
 
-  useEffect(() => {
+  // Reset selection when the query changes (adjust-during-render, not an effect)
+  const [prevQuery, setPrevQuery] = useState(query);
+  if (query !== prevQuery) {
+    setPrevQuery(query);
     setSelectedIndex(0);
-  }, [query]);
+  }
 
   if (!isOpen) return null;
 

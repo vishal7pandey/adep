@@ -81,6 +81,7 @@ export default function BatchPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount data fetch; setState resolves after await
     loadBatches();
   }, [loadBatches]);
 
