@@ -119,6 +119,21 @@ class TestRunComparison:
         )
         assert len(records) == 1 and records[0].tokens == 0
 
+    def test_engine_usage_report_overrides_meter_deltas(self):
+        """ADE-42/AC3: per-run tokens come from the engine's own report when present."""
+        log, clock = [], Clock()
+        engine = StubEngine("new", log, clock, tokens=999)
+        engine.usage_report = lambda: {
+            "calls": 8,
+            "prompt_tokens": 9000,
+            "completion_tokens": 3000,
+        }
+        records = run_comparison([engine], [_drawing()], 1, clock=clock, timeout=None)
+        assert records[0].calls == 8
+        assert records[0].prompt_tokens == 9000
+        assert records[0].completion_tokens == 3000
+        assert records[0].tokens == 12000
+
 
 class TestSummarize:
     def test_mean_sample_stdev_min_max(self):

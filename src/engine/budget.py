@@ -35,6 +35,10 @@ class Spend:
     turns: int = 0
     cost_usd: float = 0.0
     seconds: float = 0.0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    llm_calls: int = 0
+    vlm_calls: int = 0
 
     def remaining(self, budget: Budget) -> "Spend":
         """How much of each resource is left (never negative)."""
@@ -96,6 +100,26 @@ class BudgetTracker:
         self.spend.cost_usd += TOOL_COST_USD.get(tool_name, 0.0)
         self.spend.seconds = time.time() - self.start_time
 
+    def record_usage(self, input_tokens: int, output_tokens: int, kind: str = "llm") -> None:
+        """Record real token usage from a metered model call [ADE-42].
+
+        Cost is computed from the configured per-1K prices for the call kind
+        (``llm`` vs ``vlm``), so budget cost reflects actual API spend rather
+        than the per-tool estimates in TOOL_COST_USD.
+        """
+        from src.config import settings
+
+        self.spend.input_tokens += input_tokens
+        self.spend.output_tokens += output_tokens
+        if kind == "vlm":
+            self.spend.vlm_calls += 1
+            pin, pout = settings.vlm_pricing_input_per_1k, settings.vlm_pricing_output_per_1k
+        else:
+            self.spend.llm_calls += 1
+            pin, pout = settings.llm_pricing_input_per_1k, settings.llm_pricing_output_per_1k
+        self.spend.cost_usd += input_tokens * pin / 1000 + output_tokens * pout / 1000
+        self.spend.seconds = time.time() - self.start_time
+
     def status(self) -> dict[str, Any]:
         """Remaining resources, fraction used, and strategic recommendations."""
         remaining = self.spend.remaining(self.budget)
@@ -134,6 +158,12 @@ class BudgetTracker:
             "remaining_turns": remaining.turns,
             "remaining_cost_usd": round(remaining.cost_usd, 4),
             "remaining_seconds": round(remaining.seconds, 1),
+            "tokens": {
+                "input": self.spend.input_tokens,
+                "output": self.spend.output_tokens,
+                "llm_calls": self.spend.llm_calls,
+                "vlm_calls": self.spend.vlm_calls,
+            },
             "fraction_used": {k: round(v, 3) for k, v in fractions.items()},
             "perception_calls": perception_calls,
             "local_calls": local_calls,

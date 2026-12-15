@@ -220,6 +220,9 @@ def build_agent(model: Model | None = None) -> Agent:
     @agent.tool
     def budget_status(ctx: RunContext[ExtractionState]) -> dict[str, Any]:
         """Check remaining budget (turns, cost, time) and get strategic recommendations. FREE."""
+        from src.engine.usage import sync_ledger_into_budget
+
+        sync_ledger_into_budget(ctx.deps.budget)
         return ctx.deps.budget.status()
 
     # --- Planning tool (free) ---
