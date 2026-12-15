@@ -1,0 +1,31 @@
+{
+  "document": "sample-purchase-order-04-gilead.pdf",
+  "definition_id": "def-purchase-order",
+  "expected": {
+    "po_number": "801001606",
+    "po_date": "2011-08-29",
+    "expected_delivery_date": "2011-08-30",
+    "buyer": "Gilead Sciences, Inc.",
+    "vendor": "VWR INTERNATIONAL INC",
+    "ship_to_address": "333 Lake Side Drive",
+    "total": 150.00
+  },
+  "tolerances": {
+    "total": 0.01
+  },
+  "min_confidence": {
+    "po_number": 0.85,
+    "po_date": 0.85,
+    "expected_delivery_date": 0.85,
+    "buyer": 0.85,
+    "vendor": 0.85,
+    "ship_to_address": 0.85,
+    "total": 0.85
+  },
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "document text extraction (pypdf, ADE-10 checker rules)",
+    "note": "Real filled purchase order (Gilead Sciences sample PO, VWR International, PO 801001606, total 150.00 USD) per ADE-84. line_items, subtotal, tax and shipping are omitted: the document has no separate subtotal/tax/shipping fields and the grounding checker cannot verify nested list values."
+  }
+}
