@@ -116,7 +116,6 @@ def test_engine_runs_end_to_end_against_a_real_pid_sample(tmp_path, monkeypatch)
     assert calls == ["survey_layout_tool", "validate_extraction", "to_dexpi_xml"]
     assert result.output == '{"status": "done"}'
     assert tool_returns["validate_extraction"]["valid"] is True
-    assert tool_returns["to_dexpi_xml"] == {
-        "error": "DEXPI serialization is not available yet (ADE-14)",
-        "dexpi_xml": None,
-    }
+    dexpi_result = tool_returns["to_dexpi_xml"]
+    assert dexpi_result["dexpi_xml"].startswith("<PlantModel")
+    assert dexpi_result["format"] == "dexpi_1.3_proteus_4.1.1"
