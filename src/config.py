@@ -42,6 +42,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # Engine selection [ADE-32 / charter C3]: "legacy" (LangGraph, default) or
+    # "new" (pydantic-ai engine, graph_extraction task types only).
+    engine: str = "legacy"
+
     # Provider selection [§9]
     ocr_provider: str = "paddle"
     vlm_provider: str = "azure"
