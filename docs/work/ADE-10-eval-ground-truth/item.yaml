@@ -2,7 +2,7 @@ id: ADE-10
 type: bug
 title: Evaluation ground truth does not match the documents - all .expected.json fixtures contain invented values
 slug: eval-ground-truth
-status: implementing
+status: in-review
 approvals:
   spec:
     by: Vishal Pandey
@@ -14,4 +14,4 @@ risk: medium
 jira: ADE-10
 branch: fix/ade-10-eval-ground-truth
 created: '2026-12-15'
-pr: null
+pr: https://github.com/vishal7pandey/adep/pull/65
