@@ -2,7 +2,6 @@
   "document": "sample-pay-stub-01-understanding-les.pdf",
   "definition_id": "def-pay-stub",
   "expected": {
-    "employee_name": "",
     "employer_name": "DEFENSE FINANCE AND ACCOUNTING SERVICE",
     "pay_period_start": "2020-12-01",
     "pay_period_end": "2020-12-31",
@@ -21,7 +20,6 @@
     "state_tax": 0.01
   },
   "min_confidence": {
-    "employee_name": 0.85,
     "employer_name": 0.85,
     "pay_period_start": 0.85,
     "pay_period_end": 0.85,

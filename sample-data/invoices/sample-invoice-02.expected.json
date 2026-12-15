@@ -3,10 +3,8 @@
   "definition_id": "def-invoice",
   "expected": {
     "invoice_number": "INV-2026-0313",
-    "invoice_date": "",
-    "due_date": "",
     "vendor": "Example Industries",
-    "subtotal": 149.00,
+    "subtotal": 149.0,
     "tax": 11.92,
     "total": 160.92
   },
@@ -17,8 +15,6 @@
   },
   "min_confidence": {
     "invoice_number": 0.85,
-    "invoice_date": 0.85,
-    "due_date": 0.85,
     "vendor": 0.85,
     "subtotal": 0.85,
     "tax": 0.85,

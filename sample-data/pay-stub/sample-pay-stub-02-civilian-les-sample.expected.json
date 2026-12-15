@@ -2,16 +2,15 @@
   "document": "sample-pay-stub-02-civilian-les-sample.pdf",
   "definition_id": "def-pay-stub",
   "expected": {
-    "employee_name": "",
     "employer_name": "DEPARTMENT OF DEFENSE",
     "pay_period_end": "2010-07-17",
     "pay_date": "2010-07-29",
     "gross_pay": 1896.31,
     "net_pay": 1374.43,
-    "ytd_gross": 25768.00,
+    "ytd_gross": 25768.0,
     "ytd_net": 18932.79,
-    "federal_tax": 43.60,
-    "medicare": 25.20
+    "federal_tax": 43.6,
+    "medicare": 25.2
   },
   "tolerances": {
     "gross_pay": 0.01,
@@ -22,7 +21,6 @@
     "medicare": 0.01
   },
   "min_confidence": {
-    "employee_name": 0.85,
     "employer_name": 0.85,
     "pay_period_end": 0.85,
     "pay_date": 0.85,

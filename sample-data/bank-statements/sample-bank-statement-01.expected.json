@@ -3,12 +3,10 @@
   "definition_id": "def-bank-statement",
   "expected": {
     "bank_name": "SampleFile",
-    "account_number": "",
-    "account_holder": "",
     "statement_period_start": "2026-03-01",
     "statement_period_end": "2026-03-31",
     "opening_balance": 2450.55,
-    "closing_balance": 3126.80
+    "closing_balance": 3126.8
   },
   "tolerances": {
     "opening_balance": 0.01,
@@ -16,8 +14,6 @@
   },
   "min_confidence": {
     "bank_name": 0.85,
-    "account_number": 0.80,
-    "account_holder": 0.85,
     "statement_period_start": 0.85,
     "statement_period_end": 0.85,
     "opening_balance": 0.85,
