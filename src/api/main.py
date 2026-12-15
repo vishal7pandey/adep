@@ -123,6 +123,7 @@ def create_app() -> FastAPI:
 
     # Mount routes under /api/v1
     from src.api.routes.definitions import router as definitions_router
+    from src.api.routes.dexpi import router as dexpi_router
     from src.api.routes.documents import router as documents_router
     from src.api.routes.keys import router as keys_router
     from src.api.routes.runs import router as runs_router
@@ -141,6 +142,7 @@ def create_app() -> FastAPI:
     app.include_router(webhooks_router, prefix="/api/v1")
     app.include_router(benchmarks_router, prefix="/api/v1")
     app.include_router(batches_router, prefix="/api/v1")
+    app.include_router(dexpi_router, prefix="/api/v1")
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     async def landing_page() -> str:
