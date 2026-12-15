@@ -1,0 +1,19 @@
+{
+  "document": "sample-purchase-order-03-sf1449-filled.pdf",
+  "definition_id": "def-purchase-order-sf1449",
+  "expected": {
+    "form_title": "SOLICITATION/CONTRACT/ORDER FOR COMMERCIAL ITEMS",
+    "form_revision": "REV. 3/2005"
+  },
+  "tolerances": {},
+  "min_confidence": {
+    "form_title": 0.85,
+    "form_revision": 0.85
+  },
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-15",
+    "method": "document text extraction (pypdf/pdfminer, ADE-10 checker rules)",
+    "note": "Real filled SF1449 (IRS TIRNO-09-R-00001, REV. 3/2005, 107 schedule pages) replacing the need for a filled sample per ADE-84. Boolean *_present fields are omitted: the grounding checker cannot verify booleans against document text."
+  }
+}

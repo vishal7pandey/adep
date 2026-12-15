@@ -44,8 +44,9 @@ def test_fixture_statuses_cover_all_documents(all_fixtures):
     # Blank templates and pending-OCR scans are expected non-verified states.
     assert statuses <= VERIFICATION_STATUSES
     verified = [f for f in all_fixtures if fixture_status(f) == "verified"]
-    # 9 PDFs total: 7 verified + 2 blank-template not-applicable; 2 JPGs pending-ocr.
-    assert len(verified) == 7, f"expected 7 verified fixtures, got {len(verified)}"
+    # 11 PDFs total: 9 verified + 2 blank-template not-applicable; 2 JPGs pending-ocr.
+    # (ADE-84 added a real filled SF1449 and a filled purchase order.)
+    assert len(verified) == 9, f"expected 9 verified fixtures, got {len(verified)}"
 
 
 def test_verified_fixture_values_appear_in_document(all_fixtures):
