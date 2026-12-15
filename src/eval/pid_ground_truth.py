@@ -124,6 +124,8 @@ def svg_to_png(svg_path: Path | str, png_path: Path | str, zoom: float = 2.0) ->
     import fitz  # PyMuPDF
 
     svg_path, png_path = Path(svg_path), Path(png_path)
+    if png_path.is_file():
+        return png_path
     if not svg_path.is_file():
         raise FileNotFoundError(f"SVG not found: {svg_path}")
     doc = fitz.open(str(svg_path))
