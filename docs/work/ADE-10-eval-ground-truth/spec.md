@@ -115,12 +115,17 @@ mandating field names the real documents may not contain.
 - JPG fixtures may stay `pending-ocr` after this item; that is acceptable per AC2 as
   long as the marker is explicit and a follow-up exists.
 
-## NEEDS CLARIFICATION
+## Resolved decisions (owner delegated, 2026-12-15)
 
-- [ ] Blank-template fixtures (purchase-order-01-template.pdf, purchase-order-02-sf1449.pdf):
-  recommended option — mark `verification.status: not-applicable` with empty `expected`
-  and exclude them from accuracy scoring, OR replace the documents with filled samples.
-  Owner decision: keep-as-n/a vs replace-documents.
-- [ ] invoice-03.jpg / invoice-04.jpg: mark `pending-ocr` and file a follow-up for OCR
-  transcription, or transcribe manually now (invoice-04 is a handwritten 1893 doc —
-  standard invoice fields may not exist; may need `not-applicable` too).
+- Blank-template fixtures (`sample-purchase-order-01-template.pdf`,
+  `sample-purchase-order-02-sf1449.pdf`): **`verification.status: not-applicable`, empty
+  `expected`, excluded from accuracy scoring.** Rationale: no values exist to transcribe;
+  replacing documents is a content-acquisition task, not a defect fix. A follow-up Jira
+  item will track sourcing filled PO/SF1449 samples.
+- JPG fixtures (`sample-invoice-03.jpg`, `sample-invoice-04.jpg`): **`pending-ocr`** with
+  a follow-up for OCR transcription. `sample-invoice-04.jpg` (handwritten 1893 statement)
+  is expected to land `not-applicable` for standard invoice fields — the transcriber
+  decides per-field; fields the document cannot support are omitted, not invented.
+- Fixture `expected` blocks contain **only fields the document actually shows**; absent
+  fields are omitted (never fabricated), and `test_expected_fixtures.py` core-field
+  assertions are relaxed to schema checks per AC3.

@@ -23,3 +23,14 @@
   values is added" — i.e. the project already knows this class of defect.
 - Introduced by commit `4c1c566` (2026-08-19, "SCRUM-479…500 — 9 sprint-7 bug fixes"),
   which added all 12 expected.json files in one sweep.
+
+## 2026-12-15 — spec approved, decisions resolved, plan drafted
+
+- Owner approved spec.md in conversation and delegated the two NEEDS CLARIFICATION items:
+  - PO-01/02 blank templates → `not-applicable` + empty expected + excluded from scoring.
+  - invoice-03/04 JPGs → `pending-ocr` + follow-up.
+- Follow-ups filed: **ADE-83** (OCR transcription for the two JPG fixtures),
+  **ADE-84** (source filled PO/SF1449 samples).
+- factory CLI (`factory.exe`) is also Device-Guard-blocked on this machine, so
+  `factory approve` cannot run here; approvals must be recorded by hand in item.yaml.
+- plan.md drafted (status still `draft` until approvals are recorded).
