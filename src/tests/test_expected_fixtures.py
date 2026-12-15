@@ -99,7 +99,13 @@ class TestFixtureValidity:
             )
 
     def test_all_have_expected_values(self, all_fixtures: list[ExpectedFixture]):
+        # ADE-10: fixtures whose document cannot yield values (blank templates,
+        # pending OCR) declare verification.status and may have empty expected.
+        exempt = {"not-applicable", "pending-ocr", "pending-manual"}
         for f in all_fixtures:
+            status = str(f.verification.get("status", "")).strip().lower()
+            if status in exempt:
+                continue
             assert len(f.expected) > 0, f"Fixture {f.document_path} has empty expected values"
 
     def test_document_paths_exist(self, all_fixtures: list[ExpectedFixture]):
@@ -120,9 +126,17 @@ class TestFixtureContent:
     def all_fixtures(self) -> list[ExpectedFixture]:
         return load_expected_fixtures(SAMPLE_DATA_DIR)
 
+    @staticmethod
+    def _with_expected(fixtures: list[ExpectedFixture]) -> list[ExpectedFixture]:
+        """Only fixtures that actually declare expected values [ADE-10]."""
+        return [f for f in fixtures if f.expected]
+
     def test_invoice_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        invoice_fixtures = [f for f in all_fixtures if f.definition_id == "def-invoice"]
-        assert len(invoice_fixtures) >= 4
+        # 2 verified PDFs + 2 pending-ocr JPGs (ADE-83); only verified count here.
+        invoice_fixtures = self._with_expected(
+            [f for f in all_fixtures if f.definition_id == "def-invoice"]
+        )
+        assert len(invoice_fixtures) >= 2
         for f in invoice_fixtures:
             for field in ("invoice_number", "invoice_date", "vendor", "total"):
                 assert field in f.expected, (
@@ -130,7 +144,9 @@ class TestFixtureContent:
                 )
 
     def test_bank_statement_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        bs_fixtures = [f for f in all_fixtures if f.definition_id == "def-bank-statement"]
+        bs_fixtures = self._with_expected(
+            [f for f in all_fixtures if f.definition_id == "def-bank-statement"]
+        )
         assert len(bs_fixtures) >= 1  # was 2; see ADE-9 / ADE-10 (the second one was a duplicate)
         for f in bs_fixtures:
             for field in ("bank_name", "account_number", "opening_balance", "closing_balance"):
@@ -139,7 +155,9 @@ class TestFixtureContent:
                 )
 
     def test_utility_bill_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        ub_fixtures = [f for f in all_fixtures if f.definition_id == "def-utility-bill"]
+        ub_fixtures = self._with_expected(
+            [f for f in all_fixtures if f.definition_id == "def-utility-bill"]
+        )
         assert len(ub_fixtures) >= 2
         for f in ub_fixtures:
             for field in ("account_number", "utility_type", "amount_due", "due_date"):
@@ -148,12 +166,15 @@ class TestFixtureContent:
                 )
 
     def test_purchase_order_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        po_fixtures = [
+        all_po = [
             f
             for f in all_fixtures
             if f.definition_id in ("def-purchase-order", "def-purchase-order-sf1449")
         ]
-        assert len(po_fixtures) >= 2
+        assert len(all_po) >= 2
+        # Both current PO documents are blank templates (not-applicable, ADE-10);
+        # field assertions apply once ADE-84 lands filled samples.
+        po_fixtures = self._with_expected(all_po)
         for f in po_fixtures:
             for field in ("po_number", "po_date", "buyer", "vendor", "total"):
                 assert field in f.expected, (
@@ -161,7 +182,9 @@ class TestFixtureContent:
                 )
 
     def test_pay_stub_fixtures_have_core_fields(self, all_fixtures: list[ExpectedFixture]):
-        ps_fixtures = [f for f in all_fixtures if f.definition_id == "def-pay-stub"]
+        ps_fixtures = self._with_expected(
+            [f for f in all_fixtures if f.definition_id == "def-pay-stub"]
+        )
         assert len(ps_fixtures) >= 2
         for f in ps_fixtures:
             for field in ("employee_name", "employer_name", "gross_pay", "net_pay"):
