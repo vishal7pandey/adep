@@ -67,9 +67,12 @@ def _month_num(name: str) -> int | None:
 
 def extract_document_text(document_path: str | Path) -> str:
     """Extract text from a PDF using PyMuPDF [ADE-10]."""
-    import fitz  # PyMuPDF — lazy import so non-PDF uses stay light
+    try:
+        import pymupdf
+    except ImportError:  # PyMuPDF < 1.26 exposes only the `fitz` alias
+        import fitz as pymupdf
 
-    doc = fitz.open(str(document_path))
+    doc = pymupdf.open(str(document_path))
     try:
         return "\n".join(page.get_text() for page in doc)
     finally:
