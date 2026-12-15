@@ -5,9 +5,9 @@
   "tolerances": {},
   "min_confidence": {},
   "verification": {
-    "status": "pending-ocr",
+    "status": "not-applicable",
     "checked_at": "2026-12-15",
-    "method": "document inspection (ADE-10)",
-    "note": "Handwritten 1893 expense statement image. Requires OCR/manual transcription; standard invoice fields may not exist. Tracked in ADE-83. Previous expected values were fabricated."
+    "method": "document inspection + OCR attempt (ADE-83)",
+    "note": "Handwritten 1893 expense statement — cursive handwriting is not machine-transcribable (Windows OCR returns noise) and the document has no structured invoice fields (no invoice number, dates, vendor block, totals). Retained as a robustness/negative case, not an extraction fixture."
   }
 }
