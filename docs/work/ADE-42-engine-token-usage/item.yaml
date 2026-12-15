@@ -1,0 +1,19 @@
+id: ADE-42
+type: bug
+title: New engine reports zero token usage on real runs
+slug: engine-token-usage
+status: in-review
+approvals:
+  spec:
+    by: Devin (delegated to agent)
+    at: '2026-12-15'
+    delegated: true
+  plan:
+    by: Devin (delegated to agent)
+    at: '2026-12-15'
+    delegated: true
+risk: medium
+jira: ADE-42
+branch: fix/ade-42-engine-token-usage
+created: '2026-12-15'
+pr: https://github.com/vishal7pandey/adep/pull/69
