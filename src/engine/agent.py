@@ -32,6 +32,7 @@ from src.engine import skills as engine_skills
 from src.engine import tools as engine_tools
 from src.engine import validation as engine_validation
 from src.engine.budget import BudgetTracker
+from src.engine.extraction import merge_extraction_patch
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,7 @@ class ExtractionState:
     todo: list[dict[str, str]] = field(default_factory=list)
     validations: list[dict[str, Any]] = field(default_factory=list)
     budget: BudgetTracker = field(default_factory=BudgetTracker)
+    extraction: dict[str, Any] = field(default_factory=dict)
 
 
 # --- Thin system prompt (progressive disclosure) ----------------------------------------------
@@ -92,6 +94,13 @@ datasheets, forms - using vision tools to survey and read pages.
 - validate_extraction(data) - check your data against the schema, skill invariants, and
   completeness/thinness heuristics. Runs locally, costs nothing, and tells you what is missing.
 
+**Act**
+- update_extraction(patch) - merge findings into your running extraction. Lists
+  (nodes, valves, instruments, edges, off_page_connectors) append and dedupe by
+  id; scalars overwrite; a key set to null deletes it. Call this EVERY time a
+  crop_and_read or survey returns findings - do not wait until the end. This is
+  your durable memory: the final answer is built from it.
+
 **Serialization**
 - to_dexpi_xml(data) - serialize P&ID graph data to DEXPI 1.3 / Proteus XML
 - to_spice_netlist(data) - serialize circuit data to a SPICE netlist, when available
@@ -100,23 +109,29 @@ datasheets, forms - using vision tools to survey and read pages.
 - list_skills() - available domain skills with visual cues
 - load_skill(skill_id) - full skill knowledge: hints, invariants, output schema
 
-## How to work
+## How to work — perceive, reason, act
 
-1. Plan. What document is this? What needs extracting? Call update_plan with your task list.
-2. Survey. Call survey_layout_tool to get a page overview with pixel-space zones.
-3. Check budget. Call budget_status to see how many crops you can afford.
-4. Re-survey dense regions. For each dense zone, call survey_region_tool for a high-resolution
-   symbol inventory.
-5. Read efficiently. For each element found, call crop_and_read_tool. When turns are limited, crop
-   WIDER regions covering multiple symbols in one call rather than cropping each individually.
-6. Adapt. If a crop returns incomplete data, re-crop or survey_region_tool the area. Check budget
-   periodically.
-7. Validate early. Call validate_extraction BEFORE serializing. Fix what it reports if you have
-   budget left; serialize what you have if budget is nearly exhausted.
-8. Serialize. Call to_dexpi_xml or to_spice_netlist and include the result in your output.
-9. Validate final. Call validate_extraction one more time.
-10. Return. Provide the final structured output as JSON matching the schema. Return ONLY valid
-    JSON.
+Work in cycles. Each cycle: PERCEIVE something, REASON about it, ACT on it.
+
+1. Plan (reason). Call update_plan with your task list: survey, re-survey dense
+   zones, read elements, validate, serialize.
+2. Perceive. Call survey_layout_tool for a page overview, survey_region_tool for
+   dense sub-regions, ocr_page_tool for text, crop_and_read_tool for elements.
+3. Reason. What did you see? What is missing? Check budget_status when unsure
+   how many reads you can afford.
+4. Act. IMMEDIATELY call update_extraction with every finding - each node,
+   valve, instrument, edge and off-page connector as you confirm it. Never hold
+   findings only in your head for later; a long drawing will overflow your
+   context and everything you did not write down is lost.
+5. Repeat 2-4 until the drawing is covered or budget runs low.
+6. Verify (reason). Call validate_extraction on your accumulated extraction -
+   pass ctx state via update_extraction's sibling: call
+   validate_extraction with the same data you have been building. Fix what it
+   reports if budget remains.
+7. Serialize (act). Call to_dexpi_xml on your extraction and merge its
+   dexpi_xml output back via update_extraction.
+8. Return. Output ONLY valid JSON matching the skill schema, built from your
+   accumulated extraction.
 
 If a skill was provided, use its knowledge (visual cues, invariants, schema) to inform your plan -
 but adapt based on what you actually see in the document. Skills describe what to look for, not a
@@ -215,6 +230,20 @@ def build_agent(model: Model | None = None) -> Agent:
         ctx.deps.budget.record_tool("ocr_page_tool")
         return engine_tools.ocr_page(document_id, page_num)
 
+    # --- Act tool (free): the extraction accumulates here, not in context ---
+
+    @agent.tool
+    def update_extraction(
+        ctx: RunContext[ExtractionState], patch: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Merge findings into the running extraction. Lists append/dedupe by id."""
+        ctx.deps.budget.record_tool("update_extraction")
+        merge_extraction_patch(ctx.deps.extraction, patch)
+        counts = {
+            k: len(v) for k, v in ctx.deps.extraction.items() if isinstance(v, list)
+        }
+        return {"extraction_counts": counts, "keys": sorted(ctx.deps.extraction)}
+
     # --- Budget tool (free) ---
 
     @agent.tool
@@ -250,6 +279,8 @@ def build_agent(model: Model | None = None) -> Agent:
     ) -> dict[str, Any]:
         """Check extracted data against the schema, invariants, and completeness heuristics."""
         ctx.deps.budget.record_tool("validate_extraction")
+        if not data:
+            data = ctx.deps.extraction
         errors: list[str] = []
         warnings: list[str] = []
         result: dict[str, Any] = {}
