@@ -71,7 +71,7 @@ jobs:
           --deselect src/tests/test_agent_control.py::TestCompactEndpoint::test_compact_run_not_in_executor_returns_false
       - name: SonarCloud scan
         if: steps.guard.outputs.enabled == 'true'
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
